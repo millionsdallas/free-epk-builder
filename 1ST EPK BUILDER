@@ -1,0 +1,85 @@
+import { useState } from "react";
+
+export default function EPKBuilder() { const loadFromURL = () => { const parts = window.location.pathname.split("/"); if (parts[1] === "epk" && parts[2]) { const saved = localStorage.getItem(epk-${parts[2]}); if (saved) { setArtist(JSON.parse(saved)); } } };
+
+useState(() => { loadFromURL(); }, []);
+
+const handleDownloadPDF = () => { const originalTitle = document.title; document.title = ${artist.name || "EPK"} - Electronic Press Kit; window.print(); document.title = originalTitle; };
+
+const generateSlug = () => { return (artist.name || "artist") .toLowerCase() .replace(/[^a-z0-9]+/g, "-") .replace(/(^-|-$)/g, ""); };
+
+const handleShareLink = () => { const slug = generateSlug(); const data = { ...artist, slug }; localStorage.setItem(epk-${slug}, JSON.stringify(data)); const url = ${window.location.origin}/epk/${slug}; navigator.clipboard.writeText(url); alert("EPK saved and link copied! " + url); }; const [artist, setArtist] = useState({ name: "", genre: "", location: "", bio: "", email: "", spotify: "", instagram: "", youtube: "", image: "" });
+
+const handleImageUpload = (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onloadend = () => { setArtist({ ...artist, image: reader.result }); }; reader.readAsDataURL(file); };
+
+return ( <div className="min-h-screen bg-black text-cyan-300 p-6"> <h1 className="text-4xl font-bold neon mb-2">⚡ Free Neon EPK Generator</h1> <p className="text-sm opacity-70 mb-6">Your shareable EPK link is generated automatically</p>
+
+<div className="grid md:grid-cols-2 gap-6">
+    {/* FORM */}
+    <div className="bg-zinc-900 p-6 rounded-2xl shadow-xl">
+      <h2 className="text-2xl mb-4">Artist Info</h2>
+      {Object.keys(artist).map((key) => (
+        key !== "image" && (
+          <input
+            key={key}
+            placeholder={key.toUpperCase()}
+            className="w-full p-2 mb-3 bg-black border border-cyan-500 rounded"
+            value={artist[key]}
+            onChange={(e) => setArtist({ ...artist, [key]: e.target.value })}
+          />
+        )
+      ))}
+
+      <label className="block mt-4 mb-2">Press Photo</label>
+      <input
+        type="file"
+        accept="image/*"
+        className="text-sm"
+        onChange={handleImageUpload}
+      />
+    </div>
+
+    {/* PREVIEW */}
+    <div className="bg-gradient-to-br from-cyan-900 to-black p-6 rounded-2xl shadow-2xl">
+      {artist.image && (
+        <img
+          src={artist.image}
+          alt="Press"
+          className="w-full h-64 object-cover rounded-xl mb-4 border border-cyan-500"
+        />
+      )}
+      <h2 className="text-3xl font-bold neon">{artist.name || "ARTIST NAME"}</h2>
+      <p className="opacity-80">{artist.genre} • {artist.location}</p>
+      <p className="mt-4">{artist.bio}</p>
+
+      <div className="flex gap-4 mt-4 text-sm">
+        {artist.spotify && (
+          <iframe
+            src={`https://open.spotify.com/embed/track/${artist.spotify}`}
+            width="100%"
+            height="80"
+            allow="encrypted-media"
+            className="rounded"
+          />
+        )}
+      </div>
+
+      <div className="flex gap-4 mt-6">
+        <button
+          onClick={handleShareLink}
+          className="px-4 py-2 border border-cyan-400 rounded neon"
+        >
+          Share Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <style jsx>{`
+    .neon {
+      text-shadow: 0 0 5px #00ffff, 0 0 20px #00ffff;
+    }
+  `}</style>
+</div>
+
+); }
